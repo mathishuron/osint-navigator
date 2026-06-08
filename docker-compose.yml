@@ -1,0 +1,47 @@
+services:
+  # ── VPN gateway + kill switch ───────────────────────────────
+  # All container networking lives here. Firefox borrows this
+  # network namespace, so it physically cannot bypass the tunnel.
+  wireguard:
+    image: lscr.io/linuxserver/wireguard:latest
+    container_name: osint-vpn
+    cap_add:
+      - NET_ADMIN
+      - SYS_MODULE          # drop this line if your host has wireguard built-in
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Europe/Paris
+    volumes:
+      - ./wireguard:/config
+      - /lib/modules:/lib/modules:ro
+    sysctls:
+      - net.ipv4.conf.all.src_valid_mark=1
+    ports:
+      - "5800:5800"         # Firefox web UI — published HERE, not on firefox
+    healthcheck:
+      # Marks healthy only once wg0 is up, i.e. once the kill switch
+      # PostUp rules have been installed. Firefox waits for this.
+      test: ["CMD-SHELL", "wg show wg0 >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 15s
+    restart: unless-stopped
+
+  # ── Sandboxed browser ───────────────────────────────────────
+  firefox:
+    image: jlesage/firefox:latest
+    container_name: osint-firefox
+    network_mode: service:wireguard   # <-- no own network; rides the VPN
+    depends_on:
+      wireguard:
+        condition: service_healthy    # no startup leak window
+    environment:
+      - TZ=Europe/Paris
+      - DISPLAY_WIDTH=1920
+      - DISPLAY_HEIGHT=1080
+      - DARK_MODE=1
+      - KEEP_APP_RUNNING=1
+    shm_size: "2gb"                    # prevents Firefox tab crashes
+    restart: unless-stopped
