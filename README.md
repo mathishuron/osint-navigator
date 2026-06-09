@@ -16,5 +16,10 @@ osint-navigator/
 2. `docker compose up -d`
 3. Navigator is on `http://localhost:5800`
 
-4. For stopping : `docker compose down`
-5. For restarting : `docker compose restart`
+## Usage
+* For downloading : `docker cp osint-firefox:/config/downloads/* .`
+* For stopping : `docker compose down`
+* For restarting : `docker compose restart`
+
+## Note
+* Copy-pasting and screenshots are natively supported
