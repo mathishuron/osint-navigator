@@ -1,13 +1,10 @@
 services:
   # ── VPN gateway + kill switch ───────────────────────────────
-  # All container networking lives here. Firefox borrows this
-  # network namespace, so it physically cannot bypass the tunnel.
   wireguard:
     image: lscr.io/linuxserver/wireguard:latest
     container_name: osint-vpn
     cap_add:
       - NET_ADMIN
-      - SYS_MODULE          # drop this line if your host has wireguard built-in
     environment:
       - PUID=1000
       - PGID=1000
@@ -18,7 +15,7 @@ services:
     sysctls:
       - net.ipv4.conf.all.src_valid_mark=1
     ports:
-      - "5800:5800"         # Firefox web UI — published HERE, not on firefox
+      - "127.0.0.1:5800:5800"         # Firefox web UI
     healthcheck:
       # Marks healthy only once wg0 is up, i.e. once the kill switch
       # PostUp rules have been installed. Firefox waits for this.
