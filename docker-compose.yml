@@ -17,8 +17,7 @@ services:
     ports:
       - "127.0.0.1:5800:5800"         # Firefox web UI
     healthcheck:
-      # Marks healthy only once wg0 is up, i.e. once the kill switch
-      # PostUp rules have been installed. Firefox waits for this.
+      # Marks healthy only once wg0 is up
       test: ["CMD-SHELL", "wg show wg0 >/dev/null 2>&1 || exit 1"]
       interval: 10s
       timeout: 5s
